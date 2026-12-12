@@ -948,6 +948,8 @@ function renderSocial() {
   <div class="social-row" style="display:flex;align-items:center;gap:10px;padding:12px;margin:8px 0;border:1px solid #39304f;border-radius:12px">
    <img src="${socialIconUrl(item.platform)}" style="width:30px;height:30px;object-fit:contain" onerror="this.style.display='none'">
    <b style="flex:1">${item.platform}</b>
+   <input id="social-url-${item.id}" value="${String(item.target_url||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}" placeholder="https://alamat-akun-kamu" style="flex:1;min-width:180px;padding:9px;border-radius:8px;background:#090910;color:white;border:1px solid #555">
+   <button onclick="saveSocialUrl('${item.id}')">Simpan URL</button>
    <button onclick="moveSocial(${i},-1)">↑</button>
    <button onclick="moveSocial(${i},1)">↓</button>
    <button onclick="toggleSocial('${item.id}')">${item.is_active ? "Sembunyikan" : "Tampilkan"}</button>
@@ -966,6 +968,33 @@ async function addSocial() {
  });
  if (error) alert(error.message);
  else loadSocial();
+}
+
+async function saveSocialUrl(id) {
+ const input = document.getElementById("social-url-"+id);
+ if (!input) return;
+ const value = input.value.trim();
+
+ if (value) {
+  try {
+   const parsed = new URL(value);
+   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error();
+  } catch(e) {
+   alert("Masukkan URL lengkap yang diawali https:// atau http://");
+   return;
+  }
+ }
+
+ const {error} = await supabaseClient
+  .from("social_icons")
+  .update({target_url:value || null})
+  .eq("id",id);
+
+ if (error) alert("Gagal menyimpan: "+error.message);
+ else {
+  alert("URL sosial berhasil disimpan.");
+  loadSocial();
+ }
 }
 
 async function toggleSocial(id) {

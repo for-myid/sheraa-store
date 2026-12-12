@@ -198,7 +198,7 @@ async function loadPage(){
 
   const {data:social,error:socialError}=await supabaseClient
    .from("social_icons")
-   .select("platform,icon_url,position")
+   .select("platform,icon_url,position,target_url")
    .eq("is_active",true)
    .order("position",{ascending:true});
 
