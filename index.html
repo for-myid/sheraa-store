@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080510">
+<meta name="description" content="SHERAA STORE - Your digital links in one place.">
+<title>SHERAA STORE</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ color:#fff;
+ background:
+ radial-gradient(ellipse at 50% -10%,#54218a 0%,transparent 48%),
+ radial-gradient(ellipse at 0% 60%,#21103d 0%,transparent 45%),
+ #080510;
+ font-family:Arial,sans-serif;
+}
+.container{
+ width:min(100% - 32px,480px);
+ margin:0 auto;
+ padding:55px 0 35px;
+ text-align:center;
+ animation:pageIn .8s ease both;
+}
+@keyframes pageIn{
+ from{opacity:0;transform:translateY(20px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.avatar{
+ width:112px;height:112px;
+ margin:0 auto 20px;
+ border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;
+ font-size:42px;font-weight:bold;
+ color:white;
+ background:linear-gradient(135deg,#9333ea,#4c1d95);
+ border:3px solid #c084fc;
+ box-shadow:0 0 20px #a855f788,0 0 55px #9333ea55;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+h1{
+ font-size:27px;
+ letter-spacing:1.5px;
+ margin:0 0 10px;
+ text-shadow:0 0 18px #c084fc77;
+}
+#bio{
+ color:#c9bddb;
+ font-size:14px;
+ line-height:1.7;
+ margin:0 auto;
+ max-width:340px;
+}
+.social-icons{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:14px;
+ margin:25px auto 28px;
+}
+.social-icon{
+ width:45px;height:45px;
+ padding:9px;
+ object-fit:contain;
+ border-radius:15px;
+ background:linear-gradient(145deg,#29183e,#120d20);
+ border:1px solid #9b65d866;
+ box-shadow:0 0 15px #a855f733;
+ animation:socialAppear .55s ease both;
+ transition:.25s ease;
+}
+.social-icon:hover{
+ transform:translateY(-5px) scale(1.08);
+ box-shadow:0 0 25px #c084fc99;
+}
+@keyframes socialAppear{
+ from{opacity:0;transform:translateY(12px) scale(.85)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+.share-profile{
+ display:inline-block;
+ margin:5px auto 25px;
+ padding:13px 23px;
+ border:1px solid #c084fc;
+ border-radius:30px;
+ color:white;
+ background:linear-gradient(110deg,#6d28d9,#a855f7);
+ font-weight:bold;
+ letter-spacing:.5px;
+ cursor:pointer;
+ box-shadow:0 0 20px #9333ea55;
+ transition:.25s ease;
+}
+.share-profile:hover{
+ transform:translateY(-3px);
+ box-shadow:0 0 28px #a855f799;
+}
+#links{
+ display:flex;
+ flex-direction:column;
+ gap:14px;
+}
+.link{
+ display:block;
+ padding:17px 18px;
+ border-radius:16px;
+ text-decoration:none;
+ color:white;
+ font-weight:600;
+ font-size:15px;
+ background:linear-gradient(110deg,#211532,#130e20);
+ border:1px solid #7950ad77;
+ box-shadow:0 5px 18px #0005;
+ transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;
+ animation:linkAppear .5s ease both;
+}
+.link:hover{
+ transform:translateY(-4px);
+ border-color:#c084fc;
+ box-shadow:0 0 24px #9333ea66;
+ background:linear-gradient(110deg,#35204e,#1b112b);
+}
+@keyframes linkAppear{
+ from{opacity:0;transform:translateY(15px)}
+ to{opacity:1;transform:translateY(0)}
+}
+footer{
+ margin-top:45px;
+ color:#8f7da7;
+ font-size:10px;
+ letter-spacing:2px;
+}
+footer span{color:#c084fc}
+@media(max-width:380px){
+ .container{padding-top:38px}
+ h1{font-size:23px}
+ .avatar{width:100px;height:100px}
+}
+
+.avatar{position:relative;overflow:hidden;padding:0}
+.avatar img{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ display:block;
+ object-fit:cover;
+ object-position:center;
+ border-radius:50%;
+}
+
+</style>
+</head>
+<body>
+<main class="container">
+ <div class="avatar" id="avatar">W</div>
+ <h1 id="name">SHERAA STORE</h1>
+ <p id="bio">Welcome to my page!</p>
+ <div id="socialIcons" class="social-icons"></div>
+ <button class="share-profile" id="shareProfile">↗ BAGIKAN PROFIL</button>
+ <section id="links"></section>
+ <footer>POWERED BY SHERAA STORE <span>✦</span></footer>
+</main>
+
+<script>
+async function loadPage(){
+ const box=document.getElementById("links");
+ const socialBox=document.getElementById("socialIcons");
+
+ try{
+  const {data:profile,error:profileError}=await supabaseClient
+   .from("site_profile").select("*").eq("id","main").single();
+
+  if(profileError)throw profileError;
+
+  if(profile){
+   document.getElementById("name").textContent=profile.display_name||"SHERAA STORE";
+   document.getElementById("bio").textContent=profile.bio||"";
+
+   const avatar=document.getElementById("avatar");
+   if(profile.avatar_url){
+    const img=document.createElement("img");
+    img.src=profile.avatar_url;
+    img.alt="Foto profil";
+    avatar.replaceChildren(img);
+   }else{
+    avatar.textContent=(profile.display_name||"W").charAt(0).toUpperCase();
+   }
+  }
+
+  const {data:social,error:socialError}=await supabaseClient
+   .from("social_icons")
+   .select("platform,icon_url,position")
+   .eq("is_active",true)
+   .order("position",{ascending:true});
+
+  if(socialError)throw socialError;
+
+  socialBox.replaceChildren();
+  for(const item of social||[]){
+   const img=document.createElement("img");
+   img.className="social-icon";
+   img.src=item.icon_url;
+   img.alt=item.platform;
+   img.title=item.platform;
+   img.loading="lazy";
+   socialBox.appendChild(img);
+  }
+
+  const {data:items,error}=await supabaseClient
+   .from("links").select("*")
+   .eq("is_active",true)
+   .order("position",{ascending:true});
+
+  if(error)throw error;
+
+  box.replaceChildren();
+  for(const item of items||[]){
+   const a=document.createElement("a");
+   a.className="link";
+   a.href=item.url;
+   a.target="_blank";
+   a.rel="noopener noreferrer";
+   a.textContent=(item.icon||"🔗")+"  "+item.title;
+   a.addEventListener("click",async (event)=>{
+    event.preventDefault();
+    a.style.pointerEvents="none";
+    a.textContent="Membuka link...";
+    try {
+     const {data,error} = await supabaseClient.rpc(
+      "track_link_click",
+      {p_link_id:item.id}
+     );
+     if(error) throw error;
+     console.log("Klik berhasil dicatat:",item.id);
+    } catch(error) {
+     console.error("Gagal mencatat klik:",error.message || error);
+    }
+    window.location.href=item.url;
+   });
+   box.appendChild(a);
+  }
+ }catch(error){
+  console.error(error);
+  box.textContent="Terjadi kesalahan saat memuat halaman.";
+ }
+}
+
+document.getElementById("shareProfile").addEventListener("click",async()=>{
+ try{
+  if(navigator.share){
+   await navigator.share({title:document.title,url:location.href});
+  }else{
+   await navigator.clipboard.writeText(location.href);
+   alert("Link profil berhasil disalin!");
+  }
+ }catch(e){
+  if(e.name!=="AbortError")alert("Tidak dapat membagikan profil.");
+ }
+});
+
+loadPage();
+</script>
+
+<script>
+(async () => {
+const {data,error} = await supabaseClient.from("site_theme").select("settings").eq("id","main").maybeSingle();
+if(error || !data?.settings) return;
+const s = data.settings;
+const root = document.documentElement;
+const set = (name,value) => { if(/^#[0-9a-fA-F]{6}$/.test(value||"")) root.style.setProperty(name,value); };
+set("--theme-page",s.pageBackground);
+set("--theme-profile",s.profileTitle);
+set("--theme-bio",s.bioText);
+set("--theme-link-title",s.linkTitle);
+set("--theme-link-bg",s.linkBackground);
+set("--theme-link-border",s.linkBorder);
+set("--theme-social-bg",s.socialBackground);
+set("--theme-social-border",s.socialBorder);
+set("--theme-share-text",s.shareText);
+set("--theme-share-bg",s.shareBackground);
+set("--theme-avatar-border",s.avatarBorder);
+set("--theme-footer",s.footerText);
+set("--theme-footer-accent",s.footerAccent);
+const style=document.createElement("style");
+style.textContent=`
+body{background:var(--theme-page)!important;background-image:none!important}
+.profile-name,h1{color:var(--theme-profile)!important}
+.bio,.profile-bio{color:var(--theme-bio)!important}
+.link-card,.link-item,.links a{background:var(--theme-link-bg)!important;border-color:var(--theme-link-border)!important}
+.link-card,.link-item,.links a{color:var(--theme-link-title)!important}
+.social-icons a,.social-icons button{background:var(--theme-social-bg)!important;border-color:var(--theme-social-border)!important}
+.share-button,.share-btn{background:var(--theme-share-bg)!important;color:var(--theme-share-text)!important}
+.avatar,.profile-avatar,img.avatar{border-color:var(--theme-avatar-border)!important}
+footer{color:var(--theme-footer)!important}
+footer a{color:var(--theme-footer-accent)!important}
+`;
+document.head.appendChild(style);
+})();
+</script>
+
+</body>
+</html>

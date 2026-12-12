@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090711">
+<title>SHERAA STORE — Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+:root{
+ --bg:#090711;--panel:#12101d;--panel2:#191527;
+ --border:#29243b;--purple:#a78bfa;--pink:#e879f9;
+ --text:#f5f3ff;--muted:#9690aa;--red:#fb7185;
+ --green:#4ade80;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:
+ radial-gradient(ellipse at 10% 0%,#29164a 0,transparent 38%),
+ radial-gradient(ellipse at 100% 70%,#1c1539 0,transparent 35%),
+ var(--bg);
+ color:var(--text);font-family:Inter,Arial,sans-serif;
+ min-height:100vh;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+ width:245px;position:fixed;inset:0 auto 0 0;
+ padding:25px 17px;background:#0d0b16eF;
+ border-right:1px solid var(--border);
+ backdrop-filter:blur(20px);z-index:5;
+}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:40px}
+.logo{
+ width:43px;height:43px;border-radius:14px;
+ display:grid;place-items:center;font-weight:900;
+ background:linear-gradient(135deg,#8b5cf6,#d946ef);
+ box-shadow:0 0 25px #a855f755;
+}
+.brand strong{font-size:15px;letter-spacing:1px}
+.brand small{display:block;color:var(--muted);margin-top:4px}
+.nav-label{font-size:10px;color:var(--muted);letter-spacing:2px;margin:22px 10px 10px}
+.nav{
+ width:100%;padding:13px 12px;border:0;border-radius:11px;
+ color:#aaa4bc;background:transparent;text-align:left;
+ margin:3px 0;display:flex;gap:12px;align-items:center;
+}
+.nav:hover,.nav.active{background:#29203f;color:white}
+.nav.active{box-shadow:inset 3px 0 var(--purple)}
+.sidebar-bottom{position:absolute;bottom:22px;left:17px;right:17px}
+.main{margin-left:245px;width:calc(100% - 245px);padding:32px;max-width:1500px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}
+.topbar h1{font-size:25px;margin:0}
+.topbar p{font-size:13px;color:var(--muted);margin:7px 0 0}
+.admin-chip{padding:10px 14px;border:1px solid var(--border);border-radius:30px;color:#d8ccff;font-size:12px}
+.section{display:none}
+.section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.card,.box{
+ background:linear-gradient(145deg,#191527eF,#100e19);
+ border:1px solid var(--border);border-radius:17px;padding:20px;
+ box-shadow:0 12px 35px #0002;
+}
+.card-label{font-size:12px;color:var(--muted)}
+.card-value{font-size:30px;font-weight:800;margin-top:13px}
+.card-icon{float:right;font-size:21px;color:var(--purple)}
+.box{margin-bottom:18px}
+.box h2{font-size:16px;margin:0 0 6px}
+.sub{font-size:12px;color:var(--muted);margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.field{margin:13px 0}
+.field label{display:block;font-size:12px;color:#bcb5ce;margin-bottom:8px}
+input{
+ width:100%;padding:13px 14px;border-radius:11px;
+ border:1px solid var(--border);background:#0c0a14;
+ color:white;outline:none;
+}
+input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a78bfa18}
+.btn{
+ border:0;border-radius:10px;padding:12px 16px;
+ color:white;background:linear-gradient(110deg,#7c3aed,#a855f7);
+ font-weight:700;font-size:12px;
+}
+.btn:hover{filter:brightness(1.15)}
+.btn.secondary{background:#29243a;border:1px solid #39314d}
+.btn.danger{background:#51202f;color:#fecdd3}
+.btn.small{padding:9px 11px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.status{padding:12px 14px;border-radius:10px;background:#211a32;color:#d8ccff;font-size:12px;margin:14px 0;overflow-wrap:anywhere}
+.status.error{background:#3b1826;color:#fecdd3}
+.status.success{background:#143326;color:#bbf7d0}
+.link-row{
+ display:flex;align-items:center;gap:12px;padding:13px 0;
+ border-bottom:1px solid var(--border);
+}
+.link-row:last-child{border-bottom:0}
+.link-icon{width:38px;height:38px;display:grid;place-items:center;background:#28203b;border-radius:11px}
+.link-info{flex:1;min-width:0}
+.link-info strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.link-info small{color:var(--muted);font-size:11px}
+.statbar{height:7px;background:#29243a;border-radius:10px;margin-top:9px;overflow:hidden}
+.statbar div{height:100%;background:linear-gradient(90deg,#8b5cf6,#e879f9);border-radius:10px}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{
+ width:100%;max-width:420px;padding:35px;
+ background:#151222ed;border:1px solid #3a3052;border-radius:23px;
+ box-shadow:0 25px 90px #0009;
+}
+.login-card .logo{margin-bottom:20px;width:54px;height:54px}
+.login-card h1{font-size:25px;margin:0}
+.login-card p{color:var(--muted);font-size:13px;line-height:1.6}
+.login-card .btn{width:100%;margin-top:12px}
+.empty{color:var(--muted);font-size:13px;padding:18px 0}
+@media(max-width:850px){
+ .sidebar{width:68px;padding:20px 9px}
+ .brand{justify-content:center}.brand-text,.nav-label,.nav span,.sidebar-bottom .logout-text{display:none}
+ .nav{justify-content:center;padding:14px 5px;font-size:18px}
+ .sidebar-bottom{left:9px;right:9px}
+ .main{margin-left:68px;width:calc(100% - 68px);padding:22px 16px}
+}
+@media(max-width:600px){
+ .cards{grid-template-columns:1fr}
+ .grid2{grid-template-columns:1fr}
+ .main{padding:20px 12px}
+ .topbar h1{font-size:20px}
+ .admin-chip{font-size:10px;padding:8px}
+ .link-row{flex-wrap:wrap}
+ .link-info{min-width:calc(100% - 55px)}
+ .link-row .actions{width:100%;padding-left:48px}
+ .login-card{padding:25px}
+}
+
+/* MOBILE FULLSCREEN NAVIGATION */
+.menu-toggle{
+ display:none;background:#211a32;color:white;
+ border:1px solid #44345f;border-radius:11px;
+ width:44px;height:42px;font-size:22px;
+ align-items:center;justify-content:center;
+}
+.menu-overlay{display:none}
+.top-heading{min-width:0}
+@media(max-width:850px){
+ .sidebar{
+  width:270px!important;
+  padding:24px 18px!important;
+  transform:translateX(-105%);
+  transition:transform .25s ease;
+  box-shadow:15px 0 45px #0008;
+ }
+ .sidebar.open{transform:translateX(0)}
+ .brand{justify-content:flex-start!important}
+ .brand-text{display:block!important}
+ .nav-label{display:block!important}
+ .nav{
+  justify-content:flex-start!important;
+  padding:14px 13px!important;
+  gap:13px!important;
+ }
+ .nav span{display:inline!important}
+ .nav span:last-child{display:inline!important}
+ .sidebar-bottom{left:18px!important;right:18px!important}
+ .sidebar-bottom .logout-text{display:inline!important}
+ .main{
+  margin-left:0!important;
+  width:100%!important;
+  max-width:none!important;
+  padding:22px 16px!important;
+ }
+ .menu-toggle{display:flex}
+ .topbar{justify-content:flex-start;gap:13px}
+ .top-heading{flex:1}
+ .admin-chip{white-space:nowrap}
+ .menu-overlay{
+  display:block;position:fixed;inset:0;
+  background:#0009;z-index:4;
+  opacity:0;visibility:hidden;
+  transition:opacity .25s ease;
+ }
+ .menu-overlay.show{opacity:1;visibility:visible}
+}
+@media(max-width:420px){
+ .main{padding:18px 12px!important}
+ .topbar{gap:9px}
+ .topbar h1{font-size:19px}
+ .topbar p{font-size:11px}
+ .admin-chip{font-size:9px;padding:7px}
+}
+\n
+/* SOCIAL ICON ADMIN */
+select{
+ width:100%;padding:13px 14px;border-radius:11px;
+ border:1px solid var(--border);background:#0c0a14;
+ color:white;outline:none;
+}
+.social-preview{
+ width:42px;height:42px;object-fit:contain;
+ padding:5px;background:#28203b;border-radius:11px;
+}
+.social-row{
+ display:flex;align-items:center;gap:12px;
+ padding:13px 0;border-bottom:1px solid var(--border);
+}
+.social-row:last-child{border-bottom:0}
+.social-row .link-info{flex:1;min-width:0}
+.social-row .link-info strong{display:block;font-size:13px}
+.social-row .link-info small{color:var(--muted);font-size:11px}
+
+
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.theme-control{padding:12px;border:1px solid #444;border-radius:12px;background:#171525}
+.theme-control label{display:block;margin-bottom:8px;font-size:13px}
+.theme-control input[type=color]{width:100%;height:42px;border:0;background:none;cursor:pointer}
+.theme-control input[type=text]{width:100%;padding:9px;border-radius:7px;border:1px solid #555;background:#090910;color:white}
+</style>
+</head>
+
+<body>
+
+<div id="loginScreen" class="login-wrap">
+ <div class="login-card">
+  <div class="logo">W</div>
+  <h1>SHERAA STORE</h1>
+  <p>ADMIN CONTROL PANEL<br>Masuk untuk mengelola halaman publik kamu.</p>
+  <form id="loginForm">
+   <div class="field">
+    <label>Email Admin</label>
+    <input id="email" type="email" placeholder="Email admin" required autocomplete="username">
+   </div>
+   <div class="field">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Password" required autocomplete="current-password">
+   </div>
+   <button class="btn" id="loginButton" type="submit">LOGIN KE DASHBOARD</button>
+  </form>
+  <div id="loginMessage" class="status hidden"></div>
+ </div>
+</div>
+
+<div id="adminApp" class="layout hidden">
+ <aside class="sidebar">
+  <div class="brand">
+   <div class="logo">W</div>
+   <div class="brand-text"><strong>SHERAA STORE</strong><small>Admin workspace</small></div>
+  </div>
+  <div class="nav-label">MENU UTAMA</div>
+  <button class="nav active" data-page="dashboard"><span>▦</span><span>Dashboard</span></button>
+  <button class="nav" data-page="profile"><span>◉</span><span>Profil</span></button>
+  <button class="nav" data-page="links"><span>↗</span><span>Kelola Link</span></button>
+  <button class="nav" data-page="social"><span>◎</span><span>Ikon Sosial</span></button>
+<button class="nav" data-page="theme"><span>🎨</span><span>Kustomisasi Warna</span></button>
+  <button class="nav" data-page="statistics"><span>▥</span><span>Statistik</span></button>
+  <div class="sidebar-bottom">
+   <button class="nav" id="logoutButton"><span>⇥</span><span class="logout-text">Logout</span></button>
+  </div>
+ </aside>
+ <div id="menuOverlay" class="menu-overlay"></div>
+
+ <main class="main">
+  <header class="topbar">
+   <button id="menuToggle" class="menu-toggle" aria-label="Buka menu">☰</button>
+   <div class="top-heading"><h1 id="pageTitle">Dashboard</h1><p>Kelola SHERAA STORE dari satu tempat.</p></div>
+   <div class="admin-chip">● ADMIN PANEL</div>
+  </header>
+
+  <section id="page-dashboard" class="section active">
+   <div class="cards">
+    <div class="card"><span class="card-icon">↗</span><div class="card-label">Total Link Aktif</div><div class="card-value" id="dashLinks">0</div></div>
+    <div class="card"><span class="card-icon">◉</span><div class="card-label">Total Klik</div><div class="card-value" id="dashClicks">0</div></div>
+    <div class="card"><span class="card-icon">★</span><div class="card-label">Link Terpopuler</div><div class="card-value" style="font-size:19px" id="dashPopular">—</div></div>
+   </div>
+   <div class="box">
+    <h2>Ringkasan Aktivitas</h2>
+    <div class="sub">Statistik link dari database Supabase.</div>
+    <div id="dashTopLinks"><div class="empty">Memuat data...</div></div>
+   </div>
+   <button class="btn secondary" id="refreshDashboard">↻ REFRESH DATA</button>
+  </section>
+
+  <section id="page-profile" class="section">
+   <div class="box">
+    <h2>Pengaturan Profil</h2>
+    <div class="sub">Atur identitas yang tampil di halaman publik.</div>
+    <div class="field"><label>Nama Tampilan</label><input id="displayName" placeholder="Nama tampilan"></div>
+    <div class="field"><label>Bio</label><input id="bioInput" placeholder="Deskripsi singkat"></div>
+    <div class="field"><label>URL Foto Profil</label><input id="avatarUrl" placeholder="https://..."></div>
+    <button class="btn" id="saveProfile">SIMPAN PROFIL</button>
+    <div id="profileMessage" class="status hidden"></div>
+   </div>
+  </section>
+
+  <section id="page-links" class="section">
+   <div class="box">
+    <h2>Tambah Link Baru</h2>
+    <div class="sub">Tambahkan tautan ke halaman publik kamu.</div>
+    <div class="field"><label>Nama Link</label><input id="newTitle" placeholder="Contoh: Instagram"></div>
+    <div class="field"><label>URL Link</label><input id="newUrl" placeholder="https://..."></div>
+    <div class="field"><label>Ikon / Emoji</label><input id="newIcon" placeholder="🔗"></div>
+    <button class="btn" id="addLink">+ TAMBAH LINK</button>
+    <div id="linkMessage" class="status hidden"></div>
+   </div>
+   <div class="box">
+    <h2>Daftar Link</h2>
+    <div class="sub">Edit, hapus, dan ubah posisi tautan.</div>
+    <div id="linkList"><div class="empty">Memuat link...</div></div>
+   </div>
+  </section>
+
+
+  
+<section id="page-social" class="section">
+  <h2>Ikon Sosial</h2>
+  <p>Pilih platform. Ikon akan dibuat otomatis tanpa upload gambar.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0">
+    <select id="socialPlatform" class="input" style="flex:1;min-width:180px"></select>
+    <button class="btn" id="addSocial">+ TAMBAH IKON</button>
+  </div>
+  <p id="socialMessage"></p>
+  <div id="socialList"></div>
+</section>
+
+
+  
+<section id="page-theme" class="section">
+  <div class="card">
+    <h2>Kustomisasi Warna Website</h2>
+    <p>Atur warna setiap bagian website publik.</p>
+    <div id="themeControls" class="theme-grid"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <button class="btn" id="saveTheme">SIMPAN WARNA</button>
+      <button class="btn secondary" id="resetTheme">RESET</button>
+    </div>
+    <p id="themeMessage"></p>
+  </div>
+</section>
+
+<section id="page-statistics" class="section">
+   <div class="cards">
+    <div class="card"><span class="card-icon">↗</span><div class="card-label">Link Aktif</div><div class="card-value" id="statLinks">0</div></div>
+    <div class="card"><span class="card-icon">◉</span><div class="card-label">Total Klik</div><div class="card-value" id="statClicks">0</div></div>
+    <div class="card"><span class="card-icon">★</span><div class="card-label">Terpopuler</div><div class="card-value" style="font-size:19px" id="statPopular">—</div></div>
+   </div>
+   <div class="box">
+    <h2>Analitik Trafik</h2>
+    <div class="sub">Pantau aktivitas klik berdasarkan periode.</div>
+    <div class="field">
+     <label>Periode Grafik</label>
+     <select id="analyticsPeriod">
+      <option value="7">7 Hari Terakhir</option>
+      <option value="14">14 Hari Terakhir</option>
+      <option value="30">30 Hari Terakhir</option>
+     </select>
+    </div>
+    <div class="cards">
+     <div class="card">
+      <div class="card-label">Total Klik</div>
+      <div class="card-value" id="analyticsTotal">0</div>
+     </div>
+     <div class="card">
+      <div class="card-label">Rata-rata Klik/Hari</div>
+      <div class="card-value" id="analyticsAverage">0</div>
+     </div>
+     <div class="card">
+      <div class="card-label">Perbandingan</div>
+      <div class="card-value" id="analyticsCompare">—</div>
+     </div>
+    </div>
+    <div style="margin:22px 0">
+     <h3>Grafik Trafik Harian</h3>
+     <div id="trafficChart" style="width:100%;overflow-x:auto">
+      <div class="empty">Memuat grafik...</div>
+     </div>
+    </div>
+    <h3>Rangkuman Periode</h3>
+    <div class="cards">
+     <div class="card">
+      <div class="card-label">7 Hari</div>
+      <div class="card-value" id="summary7">0</div>
+      <div class="sub">Klik</div>
+     </div>
+     <div class="card">
+      <div class="card-label">14 Hari</div>
+      <div class="card-value" id="summary14">0</div>
+      <div class="sub">Klik</div>
+     </div>
+     <div class="card">
+      <div class="card-label">30 Hari</div>
+      <div class="card-value" id="summary30">0</div>
+      <div class="sub">Klik</div>
+     </div>
+    </div>
+   </div>
+   <div class="box">
+    <h2>Performa Setiap Link</h2>
+    <div class="sub">Urutan berdasarkan jumlah klik terbanyak.</div>
+    <div id="fullStats"><div class="empty">Memuat statistik...</div></div>
+   </div>
+  </section>
+  <div id="globalMessage" class="status hidden"></div>
+ </main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let linksCache=[];
+let clickCache=[];
+
+function message(id,text,type=""){
+ const el=$(id);
+ if(!el)return;
+ el.textContent=text;
+ el.className="status"+(type?" "+type:"");
+ el.classList.remove("hidden");
+}
+
+function hideMessage(id){
+ const el=$(id);
+ if(el)el.classList.add("hidden");
+}
+
+function showPage(name){
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+ $("page-"+name).classList.add("active");
+ document.querySelectorAll(".nav[data-page]").forEach(x=>{
+  x.classList.toggle("active",x.dataset.page===name);
+ });
+ const titles={dashboard:"Dashboard",profile:"Pengaturan Profil",links:"Kelola Link",social:"Ikon Sosial",statistics:"Statistik",theme:"Kustomisasi Warna"};
+ $("pageTitle").textContent=titles[name]||"Dashboard";
+ if(name==="social")loadSocial();
+}
+
+document.querySelectorAll(".nav[data-page]").forEach(btn=>{
+ btn.addEventListener("click",()=>showPage(btn.dataset.page));
+});
+
+const menuToggle=$("menuToggle");
+const menuOverlay=$("menuOverlay");
+function closeMenu(){
+ document.querySelector(".sidebar").classList.remove("open");
+ menuOverlay.classList.remove("show");
+}
+menuToggle.addEventListener("click",()=>{
+ document.querySelector(".sidebar").classList.toggle("open");
+ menuOverlay.classList.toggle("show");
+});
+menuOverlay.addEventListener("click",closeMenu);
+document.querySelectorAll(".nav[data-page]").forEach(btn=>{
+ btn.addEventListener("click",closeMenu);
+});
+
+
+
+const ADMIN_IDLE_LIMIT = 10 * 60 * 1000;
+const ADMIN_ACTIVITY_KEY = "sheraa_store_admin_last_activity";
+let adminIdleTimer;
+
+function markAdminActivity(){
+ if(!$("adminApp").classList.contains("hidden")){
+  localStorage.setItem(ADMIN_ACTIVITY_KEY,String(Date.now()));
+ }
+}
+
+async function expireAdminSession(){
+ clearInterval(adminIdleTimer);
+ localStorage.removeItem(ADMIN_ACTIVITY_KEY);
+ await supabaseClient.auth.signOut({scope:"local"});
+ $("adminApp").classList.add("hidden");
+ $("loginScreen").classList.remove("hidden");
+ message("loginMessage","Sesi berakhir setelah 10 menit tanpa aktivitas.","error");
+}
+
+function checkAdminIdle(){
+ const last=Number(localStorage.getItem(ADMIN_ACTIVITY_KEY)||0);
+ if(last && Date.now()-last>=ADMIN_IDLE_LIMIT) expireAdminSession();
+}
+
+function startAdminIdleMonitor(){
+ markAdminActivity();
+ ["click","keydown","mousemove","touchstart","scroll"].forEach(e=>{
+  document.addEventListener(e,markAdminActivity,{passive:true});
+ });
+ clearInterval(adminIdleTimer);
+ adminIdleTimer=setInterval(checkAdminIdle,5000);
+ document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden) checkAdminIdle();
+ });
+}
+
+async function checkAdmin(){
+ try{
+  const {data:{user},error:authError}=await supabaseClient.auth.getUser();
+  if(authError||!user)return;
+  const {data,error}=await supabaseClient.from("admin_users")
+   .select("user_id").eq("user_id",user.id).maybeSingle();
+  if(error)throw error;
+  if(!data){
+   await supabaseClient.auth.signOut();
+   message("loginMessage","Akun berhasil login, tetapi belum terdaftar sebagai admin.","error");
+   return;
+  }
+  $("loginScreen").classList.add("hidden");
+  $("adminApp").classList.remove("hidden");
+  startAdminIdleMonitor();
+  await loadAdmin();
+ }catch(e){
+  message("loginMessage","Gagal memeriksa akses: "+e.message,"error");
+ }
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=$("loginButton");
+ btn.disabled=true;
+ btn.textContent="MEMERIKSA...";
+ hideMessage("loginMessage");
+ try{
+  if(!window.supabase||typeof supabaseClient==="undefined"){
+   throw new Error("Library Supabase belum dimuat. Periksa koneksi internet.");
+  }
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  await checkAdmin();
+ }catch(err){
+  message("loginMessage","Login gagal: "+err.message,"error");
+ }finally{
+  btn.disabled=false;
+  btn.textContent="LOGIN KE DASHBOARD";
+ }
+});
+
+async function loadAdmin(){
+ await Promise.all([loadProfile(),loadLinks()]);
+}
+
+async function loadProfile(){
+ const {data,error}=await supabaseClient.from("site_profile")
+  .select("*").eq("id","main").maybeSingle();
+ if(error){message("profileMessage",error.message,"error");return;}
+ if(data){
+  $("displayName").value=data.display_name||"";
+  $("bioInput").value=data.bio||"";
+  $("avatarUrl").value=data.avatar_url||"";
+ }
+}
+
+async function saveProfile(){
+ const btn=$("saveProfile");
+ btn.disabled=true;
+ try{
+  const {error}=await supabaseClient.from("site_profile").update({
+   display_name:$("displayName").value.trim(),
+   bio:$("bioInput").value.trim(),
+   avatar_url:$("avatarUrl").value.trim(),
+   updated_at:new Date().toISOString()
+  }).eq("id","main");
+  if(error)throw error;
+  message("profileMessage","Profil berhasil disimpan.","success");
+ }catch(e){message("profileMessage",e.message,"error");}
+ finally{btn.disabled=false;}
+}
+$("saveProfile").addEventListener("click",saveProfile);
+
+async function loadLinks(){
+ const {data,error}=await supabaseClient.from("links").select("*").order("position");
+ if(error){message("linkMessage",error.message,"error");return;}
+ linksCache=data||[];
+ renderLinks();
+ await loadStats();
+}
+
+function renderLinks(){
+ const list=$("linkList");
+ list.replaceChildren();
+ if(!linksCache.length){
+  list.innerHTML='<div class="empty">Belum ada link. Tambahkan link pertama kamu.</div>';
+  return;
+ }
+ linksCache.forEach((item,index)=>{
+  const row=document.createElement("div");
+  row.className="link-row";
+  const icon=document.createElement("div");
+  icon.className="link-icon";
+  icon.textContent=item.icon||"🔗";
+  const info=document.createElement("div");
+  info.className="link-info";
+  const title=document.createElement("strong");
+  title.textContent=item.title;
+  const url=document.createElement("small");
+  url.textContent=item.url;
+  info.append(title,url);
+  const actions=document.createElement("div");
+  actions.className="actions";
+  const up=document.createElement("button");
+  up.className="btn secondary small";up.textContent="↑";
+  up.disabled=index===0;up.onclick=()=>moveLink(index,-1);
+  const down=document.createElement("button");
+  down.className="btn secondary small";down.textContent="↓";
+  down.disabled=index===linksCache.length-1;down.onclick=()=>moveLink(index,1);
+  const edit=document.createElement("button");
+  edit.className="btn secondary small";edit.textContent="EDIT";
+  edit.onclick=()=>editLink(item);
+  const del=document.createElement("button");
+  del.className="btn danger small";del.textContent="HAPUS";
+  del.onclick=()=>deleteLink(item.id);
+  actions.append(up,down,edit,del);
+  row.append(icon,info,actions);
+  list.append(row);
+ });
+}
+
+async function addLink(){
+ const title=$("newTitle").value.trim();
+ const url=$("newUrl").value.trim();
+ const icon=$("newIcon").value.trim()||"🔗";
+ if(!title||!/^https?:\/\//i.test(url)){
+  message("linkMessage","Isi nama dan URL yang valid.","error");return;
+ }
+ const maxPosition=Math.max(-1,...linksCache.map(x=>Number(x.position)||0));
+ const {error}=await supabaseClient.from("links").insert({
+  title,url,icon,position:maxPosition+1
+ });
+ if(error){message("linkMessage",error.message,"error");return;}
+ $("newTitle").value="";$("newUrl").value="";$("newIcon").value="";
+ message("linkMessage","Link berhasil ditambahkan.","success");
+ await loadLinks();
+}
+$("addLink").addEventListener("click",addLink);
+
+async function editLink(item){
+ const title=prompt("Nama link:",item.title);
+ if(title===null)return;
+ const url=prompt("URL link:",item.url);
+ if(url===null)return;
+ const icon=prompt("Ikon / Emoji:",item.icon||"🔗");
+ if(icon===null)return;
+ if(!title.trim()||!/^https?:\/\//i.test(url.trim())){
+  message("linkMessage","Nama atau URL tidak valid.","error");return;
+ }
+ const {error}=await supabaseClient.from("links").update({
+  title:title.trim(),url:url.trim(),icon:icon.trim()||"🔗"
+ }).eq("id",item.id);
+ if(error){message("linkMessage",error.message,"error");return;}
+ message("linkMessage","Link berhasil diperbarui.","success");
+ await loadLinks();
+}
+
+async function deleteLink(id){
+ if(!confirm("Yakin ingin menghapus link ini?"))return;
+ const {error}=await supabaseClient.from("links").delete().eq("id",id);
+ if(error){message("linkMessage",error.message,"error");return;}
+ message("linkMessage","Link berhasil dihapus.","success");
+ await loadLinks();
+}
+
+async function moveLink(index,direction){
+ const current=linksCache[index];
+ const other=linksCache[index+direction];
+ if(!current||!other)return;
+ const maxPosition=Math.max(...linksCache.map(x=>Number(x.position)||0));
+ const temporary=maxPosition+1;
+ const first=await supabaseClient.from("links").update({position:temporary}).eq("id",current.id);
+ if(first.error){message("linkMessage",first.error.message,"error");return;}
+ const second=await supabaseClient.from("links").update({position:current.position}).eq("id",other.id);
+ if(second.error){message("linkMessage",second.error.message,"error");await loadLinks();return;}
+ const third=await supabaseClient.from("links").update({position:other.position}).eq("id",current.id);
+ if(third.error){message("linkMessage",third.error.message,"error");await loadLinks();return;}
+ message("linkMessage","Urutan link berhasil diubah.","success");
+ await loadLinks();
+}
+
+async function loadStats(){
+ const now = Date.now();
+ const sixtyDaysAgo = new Date(now - 60 * 86400000).toISOString();
+ let events = [];
+ let offset = 0;
+
+ try {
+  while(true){
+   const {data,error} = await supabaseClient
+    .from("click_events")
+    .select("link_id,created_at")
+    .gte("created_at",sixtyDaysAgo)
+    .order("created_at",{ascending:true})
+    .range(offset,offset+999);
+
+   if(error) throw error;
+
+   const batch = data || [];
+   events = events.concat(batch);
+
+   if(batch.length < 1000) break;
+   offset += 1000;
+  }
+ }catch(error){
+  $("dashTopLinks").textContent="Gagal memuat statistik: "+error.message;
+  $("fullStats").textContent="Gagal memuat statistik: "+error.message;
+  $("trafficChart").textContent="Gagal memuat grafik: "+error.message;
+  return;
+ }
+
+ clickCache = events;
+
+ const active = linksCache.filter(x=>x.is_active!==false);
+ const countSince = days => {
+  const cutoff = Date.now() - days*86400000;
+  return clickCache.filter(e=>new Date(e.created_at).getTime()>=cutoff);
+ };
+
+ const last7 = countSince(7);
+ const counts7 = {};
+ last7.forEach(e=>counts7[e.link_id]=(counts7[e.link_id]||0)+1);
+
+ const ranked7 = active.map(x=>({...x,clicks:counts7[x.id]||0}))
+  .sort((a,b)=>b.clicks-a.clicks);
+
+ const popular = ranked7.length && ranked7[0].clicks>0
+  ? ranked7[0].title : "Belum ada";
+
+ $("dashLinks").textContent=active.length;
+ $("dashClicks").textContent=last7.length;
+ $("dashPopular").textContent=popular;
+ $("statLinks").textContent=active.length;
+ $("statClicks").textContent=last7.length;
+ $("statPopular").textContent=popular;
+
+ renderRanked("dashTopLinks",ranked7);
+ renderAnalytics();
+}
+
+function renderAnalytics(){
+ const days = Number($("analyticsPeriod").value || 7);
+ const now = Date.now();
+ const cutoff = now - days*86400000;
+ const previousCutoff = now - days*2*86400000;
+
+ const current = clickCache.filter(e=>{
+  const t = new Date(e.created_at).getTime();
+  return t >= cutoff;
+ });
+
+ const previous = clickCache.filter(e=>{
+  const t = new Date(e.created_at).getTime();
+  return t >= previousCutoff && t < cutoff;
+ });
+
+ const total = current.length;
+ const average = (total/days).toFixed(1);
+ const previousTotal = previous.length;
+
+ let comparison = "—";
+ if(previousTotal===0 && total>0) comparison="Baru";
+ else if(previousTotal===0) comparison="0%";
+ else {
+  const change = ((total-previousTotal)/previousTotal)*100;
+  comparison=(change>0?"+":"")+change.toFixed(1)+"%";
+ }
+
+ $("analyticsTotal").textContent=total.toLocaleString("id-ID");
+ $("analyticsAverage").textContent=average;
+ $("analyticsCompare").textContent=comparison;
+
+ [7,14,30].forEach(d=>{
+  const el=$("summary"+d);
+  if(el) el.textContent=clickCache.filter(e=>
+   new Date(e.created_at).getTime()>=now-d*86400000
+  ).length.toLocaleString("id-ID");
+ });
+
+ const counts={};
+ current.forEach(e=>counts[e.link_id]=(counts[e.link_id]||0)+1);
+
+ const active=linksCache.filter(x=>x.is_active!==false);
+ const ranked=active.map(x=>({...x,clicks:counts[x.id]||0}))
+  .sort((a,b)=>b.clicks-a.clicks);
+
+ renderRanked("fullStats",ranked);
+ renderTrafficChart(current,days);
+}
+
+function renderTrafficChart(events,days){
+ const box=$("trafficChart");
+ box.replaceChildren();
+
+ const daily={};
+ for(let i=days-1;i>=0;i--){
+  const d=new Date();
+  d.setDate(d.getDate()-i);
+  const key=d.toLocaleDateString("en-CA");
+  daily[key]=0;
+ }
+
+ events.forEach(e=>{
+  const key=new Date(e.created_at).toLocaleDateString("en-CA");
+  if(Object.prototype.hasOwnProperty.call(daily,key)) daily[key]++;
+ });
+
+ const values=Object.values(daily);
+ const max=Math.max(1,...values);
+ const width=Math.max(320,days*24);
+ const height=220;
+ const ns="http://www.w3.org/2000/svg";
+ const svg=document.createElementNS(ns,"svg");
+ svg.setAttribute("viewBox",`0 0 ${width} ${height}`);
+ svg.setAttribute("width","100%");
+ svg.style.minWidth=width+"px";
+ svg.style.display="block";
+
+ for(let n=0;n<=4;n++){
+  const y=18+n*42;
+  const line=document.createElementNS(ns,"line");
+  line.setAttribute("x1","30");
+  line.setAttribute("x2",String(width-8));
+  line.setAttribute("y1",String(y));
+  line.setAttribute("y2",String(y));
+  line.setAttribute("stroke","currentColor");
+  line.setAttribute("opacity",".15");
+  line.setAttribute("stroke-dasharray","4 4");
+  svg.append(line);
+ }
+
+ const barWidth=Math.max(3,(width-45)/days*.58);
+ values.forEach((value,i)=>{
+  const x=35+i*((width-45)/days);
+  const barHeight=value/max*150;
+  const rect=document.createElementNS(ns,"rect");
+  rect.setAttribute("x",String(x));
+  rect.setAttribute("y",String(178-barHeight));
+  rect.setAttribute("width",String(barWidth));
+  rect.setAttribute("height",String(Math.max(2,barHeight)));
+  rect.setAttribute("rx","3");
+  rect.setAttribute("fill","#8b5cf6");
+  const title=document.createElementNS(ns,"title");
+  title.textContent=Object.keys(daily)[i]+": "+value+" klik";
+  rect.append(title);
+  svg.append(rect);
+ });
+
+ const labelStep=Math.max(1,Math.ceil(days/7));
+ Object.keys(daily).forEach((key,i)=>{
+  if(i%labelStep!==0 && i!==days-1) return;
+  const label=document.createElementNS(ns,"text");
+  label.setAttribute("x",String(35+i*((width-45)/days)));
+  label.setAttribute("y","205");
+  label.setAttribute("font-size","9");
+  label.setAttribute("fill","currentColor");
+  label.textContent=key.slice(5);
+  svg.append(label);
+ });
+
+ box.append(svg);
+
+ const note=document.createElement("div");
+ note.className="sub";
+ note.textContent="Total "+events.length.toLocaleString("id-ID")+" klik dalam "+days+" hari terakhir.";
+ box.append(note);
+}
+
+$("analyticsPeriod").addEventListener("change",renderAnalytics);
+
+function renderRanked(id,ranked){
+ const box=$(id);
+ box.replaceChildren();
+ if(!ranked.length){
+  box.innerHTML='<div class="empty">Belum ada link aktif.</div>';return;
+ }
+ const max=Math.max(1,...ranked.map(x=>x.clicks));
+ ranked.forEach((item,i)=>{
+  const row=document.createElement("div");
+  row.style.margin="15px 0";
+  const line=document.createElement("div");
+  line.style.display="flex";
+  line.style.justifyContent="space-between";
+  line.style.gap="10px";
+  const name=document.createElement("strong");
+  name.style.fontSize="13px";
+  name.textContent=(i+1)+". "+(item.icon||"🔗")+" "+item.title;
+  const count=document.createElement("span");
+  count.style.color="#c4b5fd";
+  count.style.fontSize="12px";
+  count.textContent=item.clicks+" klik";
+  line.append(name,count);
+  const bar=document.createElement("div");
+  bar.className="statbar";
+  const fill=document.createElement("div");
+  fill.style.width=(item.clicks/max*100)+"%";
+  bar.append(fill);
+  row.append(line,bar);
+  box.append(row);
+ });
+}
+
+
+
+// SOCIAL ICON MANAGER - AUTOMATIC
+const socialPlatforms = [
+ ["Instagram","instagram"],["TikTok","tiktok"],["YouTube","youtube"],
+ ["Facebook","facebook"],["WhatsApp","whatsapp"],["Telegram","telegram"],
+ ["X / Twitter","x"],["Threads","threads"],["Pinterest","pinterest"],
+ ["Snapchat","snapchat"],["Discord","discord"],["Twitch","twitch"],
+ ["Spotify","spotify"],["GitHub","github"],["LinkedIn","linkedin"],
+ ["Shopee","shopee"],["Tokopedia","tokopedia"],
+ ["Website","globe"],["Email","mail"],["TikTok Shop","tiktok"]
+];
+
+function socialIconUrl(platform) {
+ const found = socialPlatforms.find(x => x[0] === platform);
+ const slug = found ? found[1] : "globe";
+ if (slug === "globe" || slug === "mail") {
+  const symbol = slug === "mail" ? "✉" : "◎";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#8b5cf6"/><text x="50" y="68" text-anchor="middle" font-size="65" fill="white">${symbol}</text></svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+ }
+ return "https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/" + slug + ".svg";
+}
+
+function initSocialOptions() {
+ const select = $("socialPlatform");
+ if (!select) return;
+ select.innerHTML = socialPlatforms.map(x => `<option value="${x[0]}">${x[0]}</option>`).join("");
+}
+
+async function loadSocial() {
+ initSocialOptions();
+ const list = $("socialList");
+ if (!list) return;
+ const {data,error} = await supabaseClient.from("social_icons").select("*").order("position",{ascending:true});
+ if (error) { list.innerHTML = error.message; return; }
+ window.socialCache = data || [];
+ renderSocial();
+}
+
+function renderSocial() {
+ const list = $("socialList");
+ if (!list) return;
+ const items = window.socialCache || [];
+ if (!items.length) {
+  list.innerHTML = "<p>Belum ada ikon.</p>";
+  return;
+ }
+ list.innerHTML = items.map((item,i) => `
+  <div class="social-row" style="display:flex;align-items:center;gap:10px;padding:12px;margin:8px 0;border:1px solid #39304f;border-radius:12px">
+   <img src="${socialIconUrl(item.platform)}" style="width:30px;height:30px;object-fit:contain" onerror="this.style.display='none'">
+   <b style="flex:1">${item.platform}</b>
+   <button onclick="moveSocial(${i},-1)">↑</button>
+   <button onclick="moveSocial(${i},1)">↓</button>
+   <button onclick="toggleSocial('${item.id}')">${item.is_active ? "Sembunyikan" : "Tampilkan"}</button>
+   <button onclick="deleteSocial('${item.id}')">Hapus</button>
+  </div>`).join("");
+}
+
+async function addSocial() {
+ const platform = $("socialPlatform").value;
+ if ((window.socialCache || []).some(x => x.platform === platform)) {
+  alert("Platform sudah ditambahkan."); return;
+ }
+ const {error} = await supabaseClient.from("social_icons").insert({
+  platform, icon_url:socialIconUrl(platform),
+  position:(window.socialCache || []).length, is_active:true
+ });
+ if (error) alert(error.message);
+ else loadSocial();
+}
+
+async function toggleSocial(id) {
+ const item = (window.socialCache || []).find(x => x.id === id);
+ if (!item) return;
+ const {error} = await supabaseClient.from("social_icons").update({is_active:!item.is_active}).eq("id",id);
+ if (error) alert(error.message); else loadSocial();
+}
+
+async function deleteSocial(id) {
+ if (!confirm("Hapus ikon ini?")) return;
+ const {error} = await supabaseClient.from("social_icons").delete().eq("id",id);
+ if (error) alert(error.message); else loadSocial();
+}
+
+async function moveSocial(index,direction) {
+ const items = window.socialCache || [];
+ const target = index + direction;
+ if (target < 0 || target >= items.length) return;
+ [items[index],items[target]] = [items[target],items[index]];
+ for (let i=0;i<items.length;i++) {
+  const {error} = await supabaseClient.from("social_icons").update({position:i}).eq("id",items[i].id);
+  if (error) { alert(error.message); return; }
+ }
+ loadSocial();
+}
+
+$("addSocial").addEventListener("click",addSocial);
+
+
+$("refreshDashboard").addEventListener("click",loadAdmin);
+
+$("logoutButton").addEventListener("click",async()=>{
+ clearInterval(adminIdleTimer);
+ localStorage.removeItem(ADMIN_ACTIVITY_KEY);
+ await supabaseClient.auth.signOut({scope:"local"});
+ location.reload();
+});
+
+(async()=>{
+ if(typeof supabaseClient==="undefined"){
+  message("loginMessage","Supabase belum dimuat.","error");
+  return;
+ }
+ const {data:{session},error}=await supabaseClient.auth.getSession();
+ if(error){
+  message("loginMessage","Gagal memeriksa sesi: "+error.message,"error");
+  return;
+ }
+ if(!session){
+  $("loginScreen").classList.remove("hidden");
+  $("adminApp").classList.add("hidden");
+  return;
+ }
+ const last=Number(localStorage.getItem(ADMIN_ACTIVITY_KEY)||0);
+ if(last && Date.now()-last>=ADMIN_IDLE_LIMIT){
+  await expireAdminSession();
+  return;
+ }
+ if(!last) markAdminActivity();
+ await checkAdmin();
+})();
+</script>
+
+<script>
+(() => {
+const fields = [
+["pageBackground","Latar belakang halaman","#090910"],
+["profileTitle","Nama profil","#ffffff"],
+["bioText","Teks bio","#c8c5d8"],
+["linkTitle","Teks judul link","#ffffff"],
+["linkBackground","Latar belakang link","#171525"],
+["linkBorder","Border link","#39304f"],
+["socialBackground","Latar ikon sosial","#171525"],
+["socialBorder","Border ikon sosial","#39304f"],
+["shareText","Teks tombol bagikan","#ffffff"],
+["shareBackground","Latar tombol bagikan","#171525"],
+["avatarBorder","Border foto profil","#a855f7"],
+["footerText","Teks footer","#888888"],
+["footerAccent","Aksen footer","#a855f7"]
+];
+const defaults = Object.fromEntries(fields.map(x => [x[0],x[2]]));
+const host = document.getElementById("themeControls");
+if (!host) return;
+host.innerHTML = fields.map(([key,label,def]) => `
+<div class="theme-control">
+<label for="color-${key}">${label}</label>
+<input type="color" id="color-${key}" value="${def}">
+<input type="text" id="hex-${key}" value="${def}" maxlength="7" aria-label="Kode HEX ${label}">
+</div>`).join("");
+
+fields.forEach(([key]) => {
+ const color = document.getElementById("color-"+key);
+ const hex = document.getElementById("hex-"+key);
+ color.addEventListener("input", () => hex.value = color.value);
+ hex.addEventListener("input", () => {
+  if (/^#[0-9a-fA-F]{6}$/.test(hex.value)) color.value = hex.value;
+ });
+});
+
+async function loadTheme(){
+ const {data,error} = await supabaseClient.from("site_theme").select("settings").eq("id","main").maybeSingle();
+ if(error){document.getElementById("themeMessage").textContent="Gagal memuat: "+error.message;return;}
+ const settings = data?.settings || {};
+ fields.forEach(([key,,def]) => {
+  const value = /^#[0-9a-fA-F]{6}$/.test(settings[key] || "") ? settings[key] : def;
+  document.getElementById("color-"+key).value = value;
+  document.getElementById("hex-"+key).value = value;
+ });
+}
+document.getElementById("saveTheme").addEventListener("click", async () => {
+ const settings = {};
+ fields.forEach(([key]) => {
+  const value = document.getElementById("hex-"+key).value.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(value)) settings[key] = value;
+ });
+ const {error} = await supabaseClient.from("site_theme").upsert({id:"main",settings});
+ document.getElementById("themeMessage").textContent = error ? "Gagal menyimpan: "+error.message : "Warna berhasil disimpan.";
+});
+document.getElementById("resetTheme").addEventListener("click", () => {
+ fields.forEach(([key,,def]) => {
+  document.getElementById("color-"+key).value=def;
+  document.getElementById("hex-"+key).value=def;
+ });
+});
+loadTheme();
+})();
+</script>
+
+</body>
+</html>
